@@ -1561,7 +1561,7 @@ dev = [
 
 [[package]]
 name = "rpsd-core"
-version = "0.4.0"
+version = "0.8.0"
 source = { directory = "../rpsd-tools/packages/rpsd-core" }
 dependencies = [
     { name = "elementpath" },

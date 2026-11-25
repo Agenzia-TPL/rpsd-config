@@ -22,8 +22,8 @@ from rpsd_core.formula_language.parser import (
 )
 
 LANGUAGE_VERSION = "rpsd-formula-v1"
-SUPPORTED_CORE_VERSION = "0.4.0"
-CORE_COMMIT = "c4c268daaa6489bbda607821a1499a568fa0577e"
+SUPPORTED_CORE_VERSION = "0.8.0"
+CORE_COMMIT = "2b39cc9d388ccbf5b3f6613121fc9266d6460ee5"
 KINDS = {"base": "base", "proiezione": "projection", "composto": "composite"}
 VALUES = {"insieme": "set", "numero": "number"}
 FORMAL_FIELDS = (

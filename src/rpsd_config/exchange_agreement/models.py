@@ -750,6 +750,13 @@ class DatasetSpecification(TimeStampedModel):
         db_index=True,
     )
     metadata = models.JSONField(default=dict, blank=True)
+    parameter_schema = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text=_(
+            "Parametri configurabili per questo input nella revisione contrattuale."
+        ),
+    )
     published_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -802,6 +809,15 @@ class DatasetSpecification(TimeStampedModel):
         if isinstance(self.metadata, dict) and "format" in self.metadata:
             errors["metadata"] = _("Use the dedicated dataset format field.")
 
+        from rpsd_config.exchange_agreement.services.parameter_schema import (
+            validate_parameter_schema,
+        )
+
+        try:
+            validate_parameter_schema(self.parameter_schema)
+        except ValidationError as exc:
+            errors["parameter_schema"] = exc.messages
+
         if self._state.adding and (
             self.status != self.Status.DRAFT
             or self.published_at is not None
@@ -829,6 +845,7 @@ class DatasetSpecification(TimeStampedModel):
                         "description",
                         "metadata",
                         "format",
+                        "parameter_schema",
                     )
                     changed = [
                         field
@@ -3816,6 +3833,10 @@ def protect_catalog_and_profile_deletion(sender, instance, **kwargs):
 
 
 # Register revision-owned evaluations after both domain and rule catalogs exist.
+from rpsd_config.exchange_agreement.bundle_models import (  # noqa: E402, F401
+    BundleImport,
+    BundleImportItem,
+)
 from rpsd_config.exchange_agreement.evaluation_models import (  # noqa: E402, F401
     EvaluationPenaltyDimension,
     EvaluationThresholdDimension,

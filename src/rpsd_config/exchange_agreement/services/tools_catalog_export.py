@@ -17,6 +17,7 @@ from rpsd_core.validation_rules.loader import load_fixtures, load_rules
 from rpsd_core.validation_rules.models import DbtRule, PythonRule, XPathRule
 
 from rpsd_config.exchange_agreement.services.catalog_contract import (
+    LEGACY_CORE_COMMIT,
     CatalogDataset,
     CatalogDependency,
     CatalogPackage,
@@ -28,7 +29,6 @@ from rpsd_config.exchange_agreement.services.catalog_contract import (
     seal_package,
 )
 from rpsd_config.exchange_agreement.services.formal_definitions import (
-    CORE_COMMIT,
     KINDS,
     LANGUAGE_VERSION,
 )
@@ -98,7 +98,7 @@ def export_tools_catalog(
     source: Path, mapping: ToolsMapping, *, contexts_only: bool = False
 ) -> CatalogPackage:
     """Read a clean pinned source checkout and produce deterministic JSON metadata."""
-    if mapping.source_commit != CORE_COMMIT:
+    if mapping.source_commit != LEGACY_CORE_COMMIT:
         raise ValidationError(
             "Il mapping non corrisponde alla baseline Core corrente: "
             "revisionare versione/commit e rigenerare il pacchetto."

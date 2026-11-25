@@ -369,6 +369,10 @@ class AppSettings(BaseSettings):
     CONFIG_ASSETS_XSD_MAX_FILE_BYTES: int = Field(default=8388608, gt=0)
     CONFIG_ASSETS_XSD_MAX_FILES: int = Field(default=4096, gt=0)
 
+    CONFIG_BUNDLE_PREFECT_API_URL: str = Field(default="")
+    CONFIG_BUNDLE_PREFECT_API_TOKEN: str = Field(default="")
+    CONFIG_BUNDLE_PREFECT_TIMEOUT_SECONDS: float = Field(default=5, gt=0, le=30)
+
     CONFIG_ASSETS_STORAGE_PROVIDER: str = Field(default="fs")
     CONFIG_ASSETS_STORAGE_FS_BASE_PATH: str = Field(default="/tmp/rpsd-config-assets")
     CONFIG_ASSETS_STORAGE_S3_BUCKET_NAME: str = Field(default="")

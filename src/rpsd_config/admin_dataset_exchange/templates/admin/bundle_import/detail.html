@@ -1,0 +1,34 @@
+{% extends "admin/change_form.html" %}
+
+{% block content %}
+<section class="module" aria-label="Operazioni di importazione">
+  <h2>Operazioni di importazione</h2>
+  <p><a href="{{ items_url }}">Oggetti del bundle</a></p>
+  {% for stage in report_stages %}
+  <p>{{ stage }}
+    <a href="{% url 'admin:exchange_agreement_bundleimport_report' original.pk %}?stage={{ stage }}&amp;format=html">HTML</a> ·
+    <a href="{% url 'admin:exchange_agreement_bundleimport_report' original.pk %}?stage={{ stage }}&amp;format=json">JSON</a> ·
+    <a href="{% url 'admin:exchange_agreement_bundleimport_report' original.pk %}?stage={{ stage }}&amp;format=md">Markdown</a>
+  </p>
+  {% endfor %}
+  {% if can_apply %}
+  <form method="post" action="{% url 'admin:exchange_agreement_bundleimport_operation' original.pk 'apply' %}">
+    {% csrf_token %}
+    <button type="submit">Applica il bundle in bozza</button>
+  </form>
+  {% endif %}
+  {% if can_preview_cleanup %}
+  <form method="post" action="{% url 'admin:exchange_agreement_bundleimport_operation' original.pk 'cleanup-preview' %}">
+    {% csrf_token %}
+    <button type="submit">Calcola l’anteprima della pulizia</button>
+  </form>
+  {% if cleanup_preview %}
+  <form method="post" action="{% url 'admin:exchange_agreement_bundleimport_operation' original.pk 'cleanup-apply' %}">
+    {% csrf_token %}
+    <button type="submit">Conferma la pulizia di {{ cleanup_preview.candidates|length }} record</button>
+  </form>
+  {% endif %}
+  {% endif %}
+</section>
+{{ block.super }}
+{% endblock %}

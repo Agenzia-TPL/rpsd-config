@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Agenzia-TPL/rpsd-tools
-          ref: c4c268daaa6489bbda607821a1499a568fa0577e
+          ref: 2b39cc9d388ccbf5b3f6613121fc9266d6460ee5
           path: rpsd-tools
           persist-credentials: false
 
@@ -111,7 +111,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Agenzia-TPL/rpsd-tools
-          ref: c4c268daaa6489bbda607821a1499a568fa0577e
+          ref: 2b39cc9d388ccbf5b3f6613121fc9266d6460ee5
           path: rpsd-tools
           persist-credentials: false
 
@@ -209,7 +209,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Agenzia-TPL/rpsd-tools
-          ref: c4c268daaa6489bbda607821a1499a568fa0577e
+          ref: 2b39cc9d388ccbf5b3f6613121fc9266d6460ee5
           path: rpsd-tools
           persist-credentials: false
 

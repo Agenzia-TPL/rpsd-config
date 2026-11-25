@@ -1178,8 +1178,8 @@ La versione della specifica in Config è un ulteriore identificativo distinto.
 
 Config now stores `formula_symbol` on the logical indicator and a versioned
 formal definition on `IndicatorVersion`. The supported grammar identifier is
-`rpsd-formula-v1`, implemented by the pinned `rpsd-core` 0.4.0 release
-(`c4c268daaa6489bbda607821a1499a568fa0577e`). Formulas document and verify metadata;
+`rpsd-formula-v1`, implemented by the pinned `rpsd-core` 0.8.0 release
+(`2b39cc9d388ccbf5b3f6613121fc9266d6460ee5`). Formulas document and verify metadata;
 Config does not execute them on datasets, generate SQL or call Prefect.
 
 Each version owns its dimensions through `IndicatorVersionDimension`, including
@@ -1212,11 +1212,11 @@ Config never resolves an arbitrary latest version.
 
 ### Install and build
 
-Config installs `rpsd-core==0.4.0` from the sibling directory
+Config installs `rpsd-core==0.8.0` from the sibling directory
 `../rpsd-tools/packages/rpsd-core`, declared in `[tool.uv.sources]`.
 `uv.lock` records the local source and resolved package version; it does not pin
 a Git commit for a directory dependency. The reviewed release baseline is
-`c4c268daaa6489bbda607821a1499a568fa0577e`; keep a compatible local checkout and
+`2b39cc9d388ccbf5b3f6613121fc9266d6460ee5`; keep a compatible local checkout and
 review updates before changing the expected version.
 
 The workspace must contain these sibling directories:
@@ -1254,7 +1254,7 @@ docker build --build-context rpsd-commons=../rpsd-commons \
   -t rpsd-config:local .
 ```
 
-CI checks out Tools at commit `c4c268d` beside Config before installing or building,
+CI checks out Tools at commit `2b39cc9` beside Config before installing or building,
 and supplies the same local build contexts. The runner needs read access to that
 repository while it remains private; no SSH build secret is configured.
 
@@ -1330,8 +1330,8 @@ riportata anche nel manifest. I contesti dbt non hanno binding operativi.
 La regola `tools-netex-passing-times-increasing@1` usa il tipo Python. Definition
 è un descrittore JSON chiuso con `function`, `paths`, `namespaces`,
 `definition_sha256`; options richiede `{"python_version":"3.13"}`. Il linguaggio
-`0.3.0` è il Core di registrazione conservato nel lock Tools, mentre Config usa
-soltanto Core 0.4.0. Non installare un vecchio Core e non riscrivere quel valore.
+`0.3.0` è il Core di registrazione conservato nel lock Tools. Il pacchetto v2
+mantiene la provenienza originale quando viene letto da Config.
 Django controlla il descrittore e la funzione registrata, senza eseguirla.
 Il validatore esterno deve verificare il proprio ambiente e l'impronta.
 
@@ -1636,3 +1636,53 @@ CORSE_LIM_ES/CORSE_SOPP_ES: sono presenti per la politica sul dataset anche
 senza quei consumer nel FID selezionato. Con `--seed-manifest`, il manifest di
 handoff riporta le corrispondenze/impronte sorgente delle regole effettive.
 Nessun SIRI-PT o contesto dbt diventa un input operativo del demo.
+
+## Import di un bundle di profilo tecnico (041)
+
+Usa lo ZIP `config-bundle-v1` consegnato da Tools e un account amministratore
+di piattaforma. Servono Core 0.8.0 e le migrazioni fino alla
+`0060_bundle_import_registry`.
+
+In Django admin, apri **Import bundle** e carica lo ZIP. Config registra
+l’archivio e prepara l’anteprima. Un conflitto blocca l’applicazione e il
+report mostra le chiavi e i campi coinvolti. Da un’anteprima accettata usa
+**Applica il bundle in bozza**. La pagina conserva lo storico delle operazioni
+e i report scaricabili in JSON, HTML e Markdown.
+
+```bash
+uv run manage import_technical_profile_bundle \
+  --bundle /percorso/fid-0.8.0.zip --actor dummy_admin --mode test
+uv run manage import_technical_profile_bundle --apply ID_IMPORT --actor dummy_admin
+```
+
+Sostituisci `ID_IMPORT` con `import_id` restituito dall’anteprima. Le versioni
+nuove restano in bozza. Gli asset nuovi restano in stato `stored`. Un bundle
+identico riusa i record corrispondenti. Per il solo confronto in lettura,
+senza registrare lo ZIP, usa `preview_technical_profile_bundle` con gli stessi
+`--bundle` e `--actor` e, se serve, `--report /tmp/fid-preview.json`.
+
+La modalità `normal` verifica i deployment `flow/deployment` in anteprima e
+in applicazione. Configura `CONFIG_BUNDLE_PREFECT_API_URL` con l’URL base
+dell’API, `CONFIG_BUNDLE_PREFECT_API_TOKEN` se richiesto e
+`CONFIG_BUNDLE_PREFECT_TIMEOUT_SECONDS` per il timeout. La modalità `test`
+salta il solo controllo remoto. La pubblicazione operativa di un profilo
+importato richiede una nuova verifica positiva.
+
+L’API autenticata espone elenco e upload multipart (`file`, `mode`) in
+`/exchange_agreement/api/bundle-imports/`. Sotto `/{id}` sono disponibili il
+dettaglio, `GET /report?stage=preview&output_format=json` e i POST `/apply`,
+`/cleanup/preview` e `/cleanup/apply`.
+
+Per rimuovere i record ancora eliminabili di un import, calcola prima
+l’anteprima e confermala. Config conserva i record riutilizzati altrove,
+quelli modificati, quelli protetti e gli asset con storico di storage.
+L’archivio originale, il registro e i report rimangono consultabili.
+
+```bash
+uv run manage import_technical_profile_bundle --cleanup-preview ID_IMPORT --actor dummy_admin
+uv run manage import_technical_profile_bundle --cleanup-apply ID_IMPORT --actor dummy_admin
+```
+
+Una specifica dataset può dichiarare uno schema di parametri, come
+`giust_max_pct` per GIUST. Il bundle definisce lo schema. Il valore effettivo
+è una scelta della revisione contrattuale, fuori dal perimetro di questo import.

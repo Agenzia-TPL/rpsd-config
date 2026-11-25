@@ -26,7 +26,7 @@ classifiers = [
 keywords = ["django", "web", "framework"]
 
 dependencies = [
-    "rpsd-core==0.4.0",
+    "rpsd-core==0.8.0",
     "rpsd-storage",
     "rpsd-transport[rabbitmq]",
     "django>=5.2.0",  # GIS is included in Django; native libraries are in Dockerfile.

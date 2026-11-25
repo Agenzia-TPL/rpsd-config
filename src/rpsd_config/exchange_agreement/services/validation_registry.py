@@ -24,8 +24,9 @@ PYTHON_RULE_HELP = (
     "Funzione registrata eseguita dal validatore esterno, mai da Django. "
     "Definition è un JSON con function, paths, namespaces e definition_sha256. "
     "La versione del linguaggio identifica il Core di registrazione della regola; "
-    "options.python_version identifica l'interprete richiesto. Non indicano "
-    "la versione Core installata in Config. Il riferimento Prefect è facoltativo."
+    "options.artifact_version identifica la versione della funzione registrata. "
+    "options.runtime_python_version è informativo e facoltativo. "
+    "Il riferimento Prefect è facoltativo."
 )
 
 
@@ -42,7 +43,11 @@ class ValidationCapability:
 
 CAPABILITIES = {
     "python": ValidationCapability(
-        "python", ("xml",), ("0.3.0",), ("violating_entities",), ("python_version",)
+        "python",
+        ("xml",),
+        ("0.3.0",),
+        ("violating_entities",),
+        ("artifact_version", "runtime_python_version", "python_version"),
     ),
     "dbt": ValidationCapability("dbt", (), ("1",), ("structured_report",), ()),
     "xpath": ValidationCapability(
@@ -130,8 +135,30 @@ def validate_rule_definition(
             ) from exc
         if descriptor.function not in REGISTRY:
             raise ValidationError({"definition": "Funzione Python non registrata."})
+        # Existing v2 catalog records retain their original options.
         if options != {"python_version": "3.13"}:
-            raise ValidationError({"options": "Specificare python_version: 3.13."})
+            artifact_version = options.get("artifact_version")
+            runtime_version = options.get("runtime_python_version")
+            if (
+                "python_version" in options
+                or not isinstance(artifact_version, str)
+                or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", artifact_version)
+                or (
+                    runtime_version is not None
+                    and (
+                        not isinstance(runtime_version, str)
+                        or not re.fullmatch(r"[0-9]+\.[0-9]+", runtime_version)
+                    )
+                )
+            ):
+                raise ValidationError(
+                    {
+                        "options": (
+                            "Specificare artifact_version. "
+                            "runtime_python_version è facoltativo."
+                        )
+                    }
+                )
         for path in descriptor.paths:
             validate_rule_definition(
                 validation_type="xpath",

@@ -9,13 +9,13 @@ from django.core.exceptions import ValidationError
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from rpsd_config.exchange_agreement.services.formal_definitions import (
-    CORE_COMMIT,
     LANGUAGE_VERSION,
-    SUPPORTED_CORE_VERSION,
     analyze_records,
-    core_version,
     digest,
 )
+
+LEGACY_CORE_VERSION = "0.4.0"
+LEGACY_CORE_COMMIT = "c4c268daaa6489bbda607821a1499a568fa0577e"
 
 
 class CatalogRecord(BaseModel):
@@ -25,18 +25,18 @@ class CatalogRecord(BaseModel):
 class Producer(CatalogRecord):
     name: Literal["rpsd-config-tools-adapter"] = "rpsd-config-tools-adapter"
     version: Literal["2"] = "2"
-    core_version: str = core_version
-    core_commit: str = CORE_COMMIT
+    core_version: str = LEGACY_CORE_VERSION
+    core_commit: str = LEGACY_CORE_COMMIT
     language_version: Literal[LANGUAGE_VERSION] = LANGUAGE_VERSION
 
     @model_validator(mode="after")
     def check_release(self):
         if (
-            self.core_version != SUPPORTED_CORE_VERSION
-            or self.core_commit != CORE_COMMIT
+            self.core_version != LEGACY_CORE_VERSION
+            or self.core_commit != LEGACY_CORE_COMMIT
         ):
             raise ValueError(
-                f"Usare Core {SUPPORTED_CORE_VERSION} sul commit corrente "
+                f"Il pacchetto v2 richiede la provenienza Core {LEGACY_CORE_VERSION}. "
                 "e rigenerare il pacchetto."
             )
         return self

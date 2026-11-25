@@ -15,6 +15,7 @@ from django.utils.formats import date_format
 from django.utils.html import format_html
 
 from rpsd_config import admin_hidden  # noqa: F401
+from rpsd_config.admin_dataset_exchange import bundle_admin  # noqa: F401
 from rpsd_config.admin_dataset_exchange.validation_admin import (
     IndicatorDependencyInline,
     IndicatorDimensionInline,
@@ -188,7 +189,15 @@ class DatasetSpecificationAdmin(
         fields = list(super().get_readonly_fields(request, obj))
         if obj is not None and obj.status != obj.Status.DRAFT:
             fields.extend(
-                ["dataset", "code", "version", "format", "description", "metadata"]
+                [
+                    "dataset",
+                    "code",
+                    "version",
+                    "format",
+                    "description",
+                    "metadata",
+                    "parameter_schema",
+                ]
             )
         return fields
 

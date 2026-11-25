@@ -25,6 +25,7 @@ from rpsd_config.server.m2m_auth import (
     validate_m2m_token,
 )
 
+from .bundle_api import router as bundle_import_router
 from .models import (
     Agency,
     AgencyInvitation,
@@ -542,6 +543,7 @@ api = NinjaAPI(
     version="1.0",
     auth=[SessionAuth(), BearerTokenAuth()],
 )
+api.add_router("/bundle-imports", bundle_import_router)
 
 m2m_api = NinjaAPI(
     title="RPSD Exchange Agreement M2M API",

@@ -46,7 +46,7 @@ ALLOWED_TRANSITIONS = {
 
 def validate_processing_profile_for_publication(
     profile: ProcessingProfileVersion,
-) -> None:
+) -> list[IndicatorVersion]:
     """Validate the whole profile as one publishable snapshot."""
 
     if (
@@ -139,15 +139,45 @@ def validate_processing_profile_for_publication(
             " ".join(exc.messages),
             code=getattr(exc, "code", "invalid_processing_profile"),
         ) from exc
+    return closure["versions"]
 
 
-@transaction.atomic
 def transition_processing_profile(
     profile: ProcessingProfileVersion,
     *,
     target_status: str,
     actor=None,
 ) -> ProcessingProfileVersion:
+    from rpsd_config.exchange_agreement.services import bundle_prefect
+
+    verified_deployments = None
+    if (
+        target_status == ProcessingProfileVersion.Status.PUBLISHED
+        and profile.status == ProcessingProfileVersion.Status.DRAFT
+        and bundle_prefect.requires_prefect_publication_check(profile)
+    ):
+        versions = validate_processing_profile_for_publication(profile)
+        verified_deployments = bundle_prefect.profile_deployments(profile, versions)
+        _, _, issues = bundle_prefect.check_deployments(
+            verified_deployments, mode="normal"
+        )
+        if issues:
+            raise ProcessingProfileTransitionError(
+                " ".join(
+                    f"{issue.key}: {issue.message}" if issue.key else issue.message
+                    for issue in issues
+                ),
+                code=issues[0].check,
+            )
+    return _apply_profile_transition(
+        profile, target_status, actor, verified_deployments
+    )
+
+
+@transaction.atomic
+def _apply_profile_transition(profile, target_status, actor, verified_deployments):
+    from rpsd_config.exchange_agreement.services import bundle_prefect
+
     locked = (
         ProcessingProfileVersion.objects.select_for_update()
         .select_related("orchestration_flow_version")
@@ -162,7 +192,16 @@ def transition_processing_profile(
     update_fields = {"status": target_status, "updated_at": timezone.now()}
     if target_status == ProcessingProfileVersion.Status.PUBLISHED:
         locked.full_clean()
-        validate_processing_profile_for_publication(locked)
+        versions = validate_processing_profile_for_publication(locked)
+        if bundle_prefect.requires_prefect_publication_check(
+            locked
+        ) and verified_deployments != bundle_prefect.profile_deployments(
+            locked, versions
+        ):
+            raise ProcessingProfileTransitionError(
+                "I riferimenti Prefect sono cambiati. Riprovare la pubblicazione.",
+                code="prefect_references_changed",
+            )
         update_fields.update(
             {
                 "published_at": timezone.now(),
