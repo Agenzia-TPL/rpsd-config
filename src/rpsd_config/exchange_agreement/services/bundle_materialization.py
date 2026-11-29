@@ -295,8 +295,7 @@ def materialize_bundle(
                 },
                 context_bindings=context,
             )
-        _, aliases = CATALOG[section]
-        fields = _differences(section, obj, _expected_record(section, record), aliases)
+        fields = _differences(section, obj, _expected_record(section, record))
         if fields:
             raise ValidationError(
                 f"{section}/{key}: valore salvato differente per {', '.join(fields)}."

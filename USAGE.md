@@ -1637,6 +1637,26 @@ senza quei consumer nel FID selezionato. Con `--seed-manifest`, il manifest di
 handoff riporta le corrispondenze/impronte sorgente delle regole effettive.
 Nessun SIRI-PT o contesto dbt diventa un input operativo del demo.
 
+## Esportare il catalogo tecnico per il seeding (042)
+
+Assegna a ogni installazione un `CONFIG_CATALOG_INSTANCE_ID` stabile e privo di spazi, per esempio `rapsodia-collaudo`. Assegna un nuovo identificativo quando cloni l'ambiente. Config legge questa configurazione all'avvio.
+
+Per esportare anche bozze e record creati prima dei bundle, esegui il comando con il nome di un amministratore di piattaforma attivo. La directory di destinazione deve esistere.
+
+```bash
+uv run manage export_catalog_snapshot --actor "$actor" --out catalogo.json
+```
+
+Per la lettura remota, pubblica la base API di Config su HTTPS e configura un client Keycloak dedicato con il solo flusso service account. Imposta issuer, discovery e audience M2M per l'installazione. Aggiungi il client a `CONFIG_CATALOG_READER_CLIENT_IDS` e abilita `M2M_API_ENABLED`. L'elenco accetta più ID separati da virgola. Il token di accesso va nell'header `Authorization: Bearer`.
+
+```text
+GET /exchange_agreement/api/v1/technical-catalog/snapshot
+```
+
+La risposta 200 contiene lo stesso documento del comando locale. La risposta 401 indica una credenziale assente o invalida, 403 un client autenticato privo del permesso di lettura del catalogo. Un riferimento XSD interrotto produce 409. L'identità di installazione mancante impedisce l'export e produce 503 via REST.
+
+Ogni estrazione legge le dodici sezioni in una transazione PostgreSQL coerente. Il campo `revision` identifica istanza, versione del formato e contenuto. `exported_at` registra l'ora della singola estrazione. Conserva il file con accesso riservato a chi può consultare le bozze. [Preparare la consegna con Tools](ai-skills/rpsd-config-bundle/SKILL.md)
+
 ## Import di un bundle di profilo tecnico (041)
 
 Per preparare lo ZIP in Tools e verificare che possa convivere con gli altri

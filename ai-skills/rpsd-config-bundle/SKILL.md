@@ -19,6 +19,12 @@ In `inputs/flows.yaml` dichiara il codice di base del profilo, il nome, la descr
 
 Usa lo stesso `bundle/versions.lock.yaml` per le consegne che devono convivere. Tools conserva i campi di identità registrati alla prima consegna e assegna le versioni in base alle impronte. Quando cambia un componente versionato, controlla anche i riferimenti nelle specifiche, nelle regole, negli indicatori, nei flow e nel profilo. [Regole di versione e di identità](https://github.com/Agenzia-TPL/rpsd-tools/blob/2b39cc9d388ccbf5b3f6613121fc9266d6460ee5/openspec/specs/config-bundle/spec.md#requirement-registro-delle-consegne)
 
+## Preparare un bundle per un'istanza con la 042
+
+Usa l'export locale di Config oppure acquisisci la baseline dalla base API dell'istanza con `rpsd-tools config-bundle fetch-baseline`. In entrambi i casi puoi fermarti dopo aver letto il file. Per riprendere esegui `generate --target <istanza> --baseline <file> --out profilo.zip`. Tools verifica l'istanza e l'integrità dello snapshot, cerca i riusi anche fra le versioni più vecchie e riporta le chiavi che richiedono una scelta esplicita. Con `--choices scelte.json` puoi fissare la corrispondenza prima di ripetere il comando. La modalità per destinazione ricava le versioni dal file selezionato.
+
+Usa `--report validazione.json` per il report di controllo. Per conservare la consegna, passa lo ZIP e la baseline originale a `config-bundle archive`. Per verificare lo stato corrente di Config prosegui con l'anteprima del punto 3. Il punto 2 descrive il percorso con il registro globale. [Export locale e autorizzazioni](../../USAGE.md#esportare-il-catalogo-tecnico-per-il-seeding-042)
+
 ## 2. Generare lo ZIP in Tools
 
 Esegui dalla radice di `rpsd-tools` con gli input del profilo pronti. Nell'esempio la consegna precedente è FID 0.8.0. Sostituisci il percorso con la consegna pertinente. Per la prima consegna ometti `--previous`.

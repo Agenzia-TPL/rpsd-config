@@ -369,6 +369,9 @@ class AppSettings(BaseSettings):
     CONFIG_ASSETS_XSD_MAX_FILE_BYTES: int = Field(default=8388608, gt=0)
     CONFIG_ASSETS_XSD_MAX_FILES: int = Field(default=4096, gt=0)
 
+    CONFIG_CATALOG_INSTANCE_ID: str = Field(default="")
+    CONFIG_CATALOG_READER_CLIENT_IDS: str = Field(default="")
+
     CONFIG_BUNDLE_PREFECT_API_URL: str = Field(default="")
     CONFIG_BUNDLE_PREFECT_API_TOKEN: str = Field(default="")
     CONFIG_BUNDLE_PREFECT_TIMEOUT_SECONDS: float = Field(default=5, gt=0, le=30)

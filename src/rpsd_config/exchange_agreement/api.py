@@ -526,6 +526,18 @@ class ConfigAssetM2MTokenAuth(HttpBearer):
         return client_id
 
 
+class CatalogServiceAuth(HttpBearer):
+    """Authenticate a service identity before checking its catalog read grant."""
+
+    def authenticate(self, request, token):
+        if not settings.M2M_API_ENABLED:
+            return None
+        try:
+            return extract_m2m_client_id(validate_m2m_token(token))
+        except M2MTokenValidationError:
+            return None
+
+
 class ValidationServiceTokenAuth(ConfigAssetM2MTokenAuth):
     """Explicit platform service allowlist; independent from company grants."""
 
@@ -1995,6 +2007,30 @@ def m2m_contract_users(request, contract_code: str):
         .order_by("user__email", "user__username")
     )
     return _m2m_user_schema_map(memberships)
+
+
+@api.get("/v1/technical-catalog/snapshot", auth=CatalogServiceAuth())
+def technical_catalog_snapshot(request):
+    from rpsd_config.exchange_agreement.services.catalog_snapshot import snapshot_bytes
+    from rpsd_config.exchange_agreement.services.configuration_exports import (
+        ConfigurationExportError,
+    )
+
+    readers = {
+        item.strip()
+        for item in settings.CONFIG_CATALOG_READER_CLIENT_IDS.split(",")
+        if item.strip()
+    }
+    if request.auth not in readers:
+        raise HttpError(403, "Technical catalog read permission required.")
+    try:
+        return HttpResponse(
+            snapshot_bytes(),
+            content_type="application/json",
+            headers={"Cache-Control": "no-store"},
+        )
+    except ConfigurationExportError as exc:
+        raise HttpError(exc.status, str(exc)) from exc
 
 
 @api.get("/v1/contracts", response=list[ContractSummarySchema])

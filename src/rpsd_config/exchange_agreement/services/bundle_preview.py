@@ -165,17 +165,22 @@ def _expected_record(section, record):
     }
 
 
-def _differences(section, actual, expected, aliases):
+def catalog_projection(section, actual, fields):
+    """Project an ORM row onto the same fields used for bundle equality."""
+    aliases = CATALOG[section][1]
     projection = COMPOSITIONS[section](actual) if section in COMPOSITIONS else {}
-    for field in expected.keys() - projection.keys():
+    for field in set(fields) - projection.keys():
         value = actual
         for part in aliases.get(field, field).split("__"):
             value = getattr(value, part)
         projection[field] = value
     sort({section: projection if section == "processing_profile" else [projection]})
-    return sorted(
-        field for field, value in expected.items() if projection[field] != value
-    )
+    return projection
+
+
+def _differences(section, actual, expected):
+    projection = catalog_projection(section, actual, expected)
+    return sorted(field for field in expected if projection[field] != expected[field])
 
 
 def _catalog_actions(bundle, *, lock=False):
@@ -197,9 +202,7 @@ def _catalog_actions(bundle, *, lock=False):
                 aliases.get(name, name): expected[name] for name in secondary_fields
             }
             fields = (
-                _differences(
-                    section, model.objects.get(pk=current_id), expected, aliases
-                )
+                _differences(section, model.objects.get(pk=current_id), expected)
                 if current_id is not None
                 else []
             )

@@ -494,3 +494,7 @@ La feature 041 importa un profilo tecnico in bozza da uno ZIP
 `config-bundle-v1`, con anteprima, registro, riuso e pulizia mirata. È
 disponibile da Django admin, API e CLI.
 [Istruzioni di import](USAGE.md#import-di-un-bundle-di-profilo-tecnico-041).
+
+Per preparare lo ZIP per una specifica installazione, la 042 espone lo snapshot
+del catalogo tecnico su file e tramite GET REST autenticata. Tools può acquisirlo
+e riprendere la generazione offline. [Esportare il catalogo per il seeding](USAGE.md#esportare-il-catalogo-tecnico-per-il-seeding-042).

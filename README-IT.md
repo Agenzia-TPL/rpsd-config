@@ -182,6 +182,10 @@ riferimenti ai flow, un profilo pubblicato, un contratto, la revisione corrente
 approvata e la relativa pubblicazione. I comandi e i modelli legacy rimossi non
 sono piu necessari per predisporre l'ambiente locale.
 
+## Preparazione dei bundle per il seeding
+
+Config esporta il catalogo tecnico dell'istanza su file o via REST. Tools usa lo snapshot per preparare il bundle offline. [Export del catalogo tecnico (042)](USAGE.md#esportare-il-catalogo-tecnico-per-il-seeding-042)
+
 ## Confine del repository
 
 `rpsd-config` possiede metadata di configurazione, requisiti di validazione,
