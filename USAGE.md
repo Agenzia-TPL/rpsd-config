@@ -1639,6 +1639,9 @@ Nessun SIRI-PT o contesto dbt diventa un input operativo del demo.
 
 ## Import di un bundle di profilo tecnico (041)
 
+Per preparare lo ZIP in Tools e verificare che possa convivere con gli altri
+profili, segui la [guida alla creazione di un bundle](ai-skills/rpsd-config-bundle/SKILL.md).
+
 Usa lo ZIP `config-bundle-v1` consegnato da Tools e un account amministratore
 di piattaforma. Servono Core 0.8.0 e le migrazioni fino alla
 `0060_bundle_import_registry`.

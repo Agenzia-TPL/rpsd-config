@@ -11,3 +11,4 @@ use skills.
 | Skill | Description |
 |---|---|
 | [`open-source-it-pa`](open-source-it-pa/SKILL.md) | Publish a repository as open source following Italian PA guidelines (CAD Art. 69 / Developers Italia Annex A) |
+| [`rpsd-config-bundle`](rpsd-config-bundle/SKILL.md) | Prepare and verify a Tools profile bundle for Config, including reuse across imports and cleanup. |
