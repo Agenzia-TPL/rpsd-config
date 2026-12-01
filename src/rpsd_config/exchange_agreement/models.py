@@ -693,7 +693,16 @@ class Dataset(TimeStampedModel):
         super().clean()
         self.code = (self.code or "").strip().lower()
 
+    @transaction.atomic
     def save(self, *args, **kwargs):
+        if (
+            not self._state.adding
+            and not type(self).objects.select_for_update().filter(pk=self.pk).exists()
+        ):
+            raise ValidationError(
+                "Il dataset da modificare è stato eliminato.",
+                code="catalog_record_removed",
+            )
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -2776,7 +2785,10 @@ class ContractConfigurationRevision(TimeStampedModel):
         if errors:
             raise ValidationError(errors)
 
+    @transaction.atomic
     def save(self, *args, **kwargs):
+        if not self._state.adding:
+            type(self).objects.select_for_update().get(pk=self.pk)
         self.full_clean()
         return super().save(*args, **kwargs)
 

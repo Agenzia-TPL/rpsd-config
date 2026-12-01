@@ -22,9 +22,18 @@
     {% csrf_token %}
     <button type="submit">Calcola l’anteprima della pulizia</button>
   </form>
-  {% if cleanup_preview %}
+  {% if cleanup_preview.plan_digest %}
   <form method="post" action="{% url 'admin:exchange_agreement_bundleimport_operation' original.pk 'cleanup-apply' %}">
     {% csrf_token %}
+    <h3>Record rimovibili</h3>
+    <ul>
+      {% for candidate in cleanup_preview.candidates %}
+      <li>{{ candidate.section }} · {{ candidate.natural_key }}</li>
+      {% empty %}
+      <li>Nessun record rimovibile.</li>
+      {% endfor %}
+    </ul>
+    <input type="hidden" name="plan_digest" value="{{ cleanup_preview.plan_digest }}">
     <button type="submit">Conferma la pulizia di {{ cleanup_preview.candidates|length }} record</button>
   </form>
   {% endif %}

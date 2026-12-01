@@ -5,7 +5,8 @@ from datetime import datetime
 from django import forms
 from django.conf import settings
 from django.contrib import admin, messages
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
+from django.db import DatabaseError
 from django.db.models.expressions import DatabaseDefault
 from django.http import HttpResponseRedirect
 from django.template.response import TemplateResponse
@@ -105,6 +106,33 @@ class _HumanReadableTimestampsMixin(GuidedAdminMixin):
 
 
 class _PlatformCatalogAdminMixin(GuidedAdminMixin):
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        if request.method != "POST":
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        try:
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        except ObjectDoesNotExist:
+            # A row selected in the form disappeared while its save waited.
+            pass
+        except ValidationError as exc:
+            if getattr(exc, "code", None) != "catalog_record_removed":
+                raise
+        except DatabaseError as exc:
+            if getattr(exc.__cause__, "sqlstate", None) not in {
+                "23503",
+                "40001",
+                "40P01",
+                "55P03",
+            }:
+                raise
+        self.message_user(
+            request,
+            "Salvataggio annullato per un conflitto sul catalogo. "
+            "Riesaminare i dati correnti prima di riprovare.",
+            messages.ERROR,
+        )
+        return HttpResponseRedirect(request.path)
+
     @staticmethod
     def _can_manage(request):
         user = request.user

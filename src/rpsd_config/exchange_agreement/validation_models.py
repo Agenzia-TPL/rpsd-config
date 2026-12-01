@@ -145,7 +145,10 @@ class ValidationTypeVersion(TimeStampedModel):
             ):
                 raise ValidationError("Catalog pair identities are immutable.")
 
+    @transaction.atomic
     def save(self, *args, **kwargs):
+        if not self._state.adding:
+            type(self).objects.select_for_update().get(pk=self.pk)
         self.full_clean()
         return super().save(*args, **kwargs)
 

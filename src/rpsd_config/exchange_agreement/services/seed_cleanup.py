@@ -218,7 +218,7 @@ def _audit_events(objects):
     return list(result.values())
 
 
-def _required_outside(objects, *, retiring):
+def _required_outside(objects, *, preserve_status_events=False):
     """Map candidate identities referenced by retained ORM or formal JSON data."""
     own = {key(o) for o in objects}
     required = set()
@@ -226,7 +226,10 @@ def _required_outside(objects, *, retiring):
         for rel in obj._meta.related_objects:
             if not (rel.one_to_many or rel.one_to_one):
                 continue
-            if rel.related_model._meta.model_name in STATUS_EVENTS:
+            if (
+                not preserve_status_events
+                and rel.related_model._meta.model_name in STATUS_EVENTS
+            ):
                 continue
             if any(
                 key(row) not in own
@@ -335,7 +338,7 @@ def cleanup_seed(
         kept = set()
         while True:
             pending = [o for o in objects if key(o) not in kept]
-            more = _required_outside(pending, retiring=retire_published)
+            more = _required_outside(pending)
             more |= {key(o) for o in pending if _owned_parent(o) in kept}
             if not more - kept:
                 break

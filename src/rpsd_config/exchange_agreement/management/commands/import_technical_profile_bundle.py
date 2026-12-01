@@ -26,11 +26,14 @@ class Command(BaseCommand):
         actions.add_argument("--apply", type=int, metavar="IMPORT_ID")
         actions.add_argument("--cleanup-preview", type=int, metavar="IMPORT_ID")
         actions.add_argument("--cleanup-apply", type=int, metavar="IMPORT_ID")
+        parser.add_argument("--plan-digest", help="Impronta dell’anteprima di pulizia.")
         parser.add_argument("--mode", choices=BundleImport.Mode.values)
         parser.add_argument("--actor", required=True)
 
     def handle(self, *args, **options):
         source = options["bundle"]
+        if options["plan_digest"] is not None and options["cleanup_apply"] is None:
+            raise CommandError("--plan-digest richiede --cleanup-apply.")
         if source is None and options["mode"] is not None:
             raise CommandError("Scegliere la modalità quando si registra il bundle.")
         users = get_user_model()
@@ -54,6 +57,7 @@ class Command(BaseCommand):
                     else options["cleanup_preview"],
                     actor=actor,
                     apply=cleanup_apply,
+                    plan_digest=options["plan_digest"],
                 )
         except (ObjectDoesNotExist, OSError, PermissionDenied, ValidationError) as exc:
             raise CommandError(str(exc)) from exc

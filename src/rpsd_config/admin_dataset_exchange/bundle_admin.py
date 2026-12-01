@@ -164,7 +164,10 @@ class BundleImportAdmin(RegistryAdmin):
                 )
             elif operation in {"cleanup-preview", "cleanup-apply"}:
                 report = cleanup_bundle(
-                    import_id, actor=request.user, apply=(operation == "cleanup-apply")
+                    import_id,
+                    actor=request.user,
+                    apply=(operation == "cleanup-apply"),
+                    plan_digest=request.POST.get("plan_digest"),
                 )
                 count = len(report["candidates"])
                 self.message_user(

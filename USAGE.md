@@ -1703,8 +1703,18 @@ L’archivio originale, il registro e i report rimangono consultabili.
 
 ```bash
 uv run manage import_technical_profile_bundle --cleanup-preview ID_IMPORT --actor dummy_admin
-uv run manage import_technical_profile_bundle --cleanup-apply ID_IMPORT --actor dummy_admin
+uv run manage import_technical_profile_bundle --cleanup-apply ID_IMPORT --plan-digest IMPRONTA --actor dummy_admin
 ```
+
+L’anteprima elenca i candidati e restituisce `plan_digest`. Dopo aver
+controllato l’elenco, usa quel valore al posto di `IMPRONTA`. Nell’admin il
+pulsante sotto l’elenco trasmette l’impronta di quel piano. Per
+l’API invia il JSON `{"plan_digest": "IMPRONTA"}` a `POST /{id}/cleanup/apply`.
+Se il piano cambia, ricalcola l’anteprima e riesamina i candidati.
+Se perdi la risposta, ripeti la conferma con la stessa impronta per ottenere
+il report originale. Per una pulizia storica priva di impronta consulta
+`GET /{id}/report?stage=cleanup`. Per un vecchio import ancora da pulire
+genera una nuova anteprima.
 
 Una specifica dataset può dichiarare uno schema di parametri, come
 `giust_max_pct` per GIUST. Il bundle definisce lo schema. Il valore effettivo

@@ -36,6 +36,9 @@ from rpsd_config.exchange_agreement.services.contract_revision_permissions impor
     require_revision_preparer,
     require_revision_withdrawer,
 )
+from rpsd_config.exchange_agreement.services.indicator_dependencies import (
+    lock_indicator_graph,
+)
 from rpsd_config.exchange_agreement.services.processing_profiles import (
     ProcessingProfileTransitionError,
     validate_processing_profile_for_publication,
@@ -927,6 +930,9 @@ def approve_contract_revision(
     *,
     actor=None,
 ) -> ContractConfigurationRevision:
+    # Approval freezes references by code in JSON. Serialize their resolution
+    # with catalog cleanup before reading any inputs for the snapshot.
+    lock_indicator_graph()
     contract = Contract.objects.select_for_update().get(pk=revision.contract_id)
     require_revision_approver(user=actor, contract=contract)
     revisions = ContractConfigurationRevision.objects.select_for_update().filter(

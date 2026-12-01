@@ -4,7 +4,7 @@ from typing import Literal
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404
-from ninja import File, Form, Router
+from ninja import File, Form, Router, Schema
 from ninja.errors import HttpError
 from ninja.files import UploadedFile
 
@@ -98,15 +98,30 @@ def preview_bundle_cleanup(request, import_id: int):
     return _cleanup(request, import_id, apply=False)
 
 
+class CleanupConfirmation(Schema):
+    """Fingerprint from the cleanup preview for this import."""
+
+    plan_digest: str | None = None
+
+
 @router.post("/{import_id}/cleanup/apply")
-def apply_bundle_cleanup(request, import_id: int):
-    return _cleanup(request, import_id, apply=True)
+def apply_bundle_cleanup(
+    request, import_id: int, confirmation: CleanupConfirmation | None = None
+):
+    return _cleanup(
+        request,
+        import_id,
+        apply=True,
+        plan_digest=confirmation.plan_digest if confirmation else None,
+    )
 
 
-def _cleanup(request, import_id, *, apply):
+def _cleanup(request, import_id, *, apply, plan_digest=None):
     actor = _actor(request)
     get_object_or_404(BundleImport, pk=import_id)
     try:
-        return cleanup_bundle(import_id, actor=actor, apply=apply)
+        return cleanup_bundle(
+            import_id, actor=actor, apply=apply, plan_digest=plan_digest
+        )
     except ValidationError as exc:
         raise HttpError(409, " ".join(exc.messages)) from exc
